@@ -1,5 +1,6 @@
 import { Client, WSClient, EventDispatcher } from '@larksuiteoapi/node-sdk';
 
+import { ASSISTANT_NAME } from '../config.js';
 import { readEnvFile } from '../env.js';
 import { logger } from '../logger.js';
 import type {
@@ -20,10 +21,12 @@ class FeishuChannel implements Channel {
   private onMessage: OnInboundMessage;
   private onChatMetadata: OnChatMetadata;
   private processedMsgIds = new Set<string>();
+  private botOpenId: string | null = null;
 
-  constructor(opts: ChannelOpts & { appId: string; appSecret: string }) {
+  constructor(opts: ChannelOpts & { appId: string; appSecret: string; botOpenId?: string }) {
     this.onMessage = opts.onMessage;
     this.onChatMetadata = opts.onChatMetadata;
+    this.botOpenId = opts.botOpenId ?? null;
     this.client = new Client({ appId: opts.appId, appSecret: opts.appSecret });
     this.wsClient = new WSClient({
       appId: opts.appId,
@@ -32,6 +35,12 @@ class FeishuChannel implements Channel {
   }
 
   async connect(): Promise<void> {
+    if (this.botOpenId) {
+      log.info({ botOpenId: this.botOpenId }, 'Using configured bot open_id for @mention detection');
+    } else {
+      log.warn('FEISHU_BOT_OPEN_ID not set; falling back to leading-mention heuristic');
+    }
+
     const dispatcher = new EventDispatcher({}).register({
       'im.message.receive_v1': async (data: Record<string, unknown>) => {
         try {
@@ -72,13 +81,39 @@ class FeishuChannel implements Channel {
       return;
     }
 
-    // Strip leading @mention that Feishu prepends in group chats (e.g. "@_user_xxx ")
-    content = content.replace(/^@\S+\s*/, '').trim();
-    if (!content) return;
-
     const chatId = msg.chat_id as string;
     const chatJid = `${chatId}@feishu`;
     const isGroup = msg.chat_type === 'group';
+
+    // In group chats, only process messages where the bot is @mentioned.
+    // Check the structured mentions array first (accurate), then fall back to
+    // scanning the raw text for "@_user_<open_id>" (works even without botOpenId).
+    if (isGroup) {
+      type MentionEntry = { id?: { open_id?: string } };
+      const mentions = msg.mentions as MentionEntry[] | undefined;
+      let botMentioned = false;
+
+      if (this.botOpenId && mentions?.length) {
+        botMentioned = mentions.some(m => m.id?.open_id === this.botOpenId);
+      } else {
+        // Fallback: any @_user_ mention at the start means the bot was addressed
+        botMentioned = /^@_user_\S+/.test(content);
+        if (mentions?.length) {
+          log.info({ mentions: mentions.map(m => m.id?.open_id) }, 'Group message mentions — set FEISHU_BOT_OPEN_ID to one of these');
+        }
+      }
+
+      if (!botMentioned) return;
+    }
+
+    // Strip all Feishu internal @_user_<id> tokens from the visible text,
+    // then inject the trigger prefix so index.ts trigger check passes.
+    // This is invisible to the user — they just @mention the bot normally.
+    content = content.replace(/@_user_\S+\s*/g, '').trim();
+    if (isGroup) {
+      content = `@${ASSISTANT_NAME} ${content}`.trim();
+    }
+    if (!content) return;
 
     // create_time can be seconds (10 digits) or milliseconds (13 digits)
     const createTimeRaw = msg.create_time as string;
@@ -147,9 +182,10 @@ class FeishuChannel implements Channel {
 }
 
 registerChannel('feishu', (opts: ChannelOpts) => {
-  const env = readEnvFile(['FEISHU_APP_ID', 'FEISHU_APP_SECRET']);
+  const env = readEnvFile(['FEISHU_APP_ID', 'FEISHU_APP_SECRET', 'FEISHU_BOT_OPEN_ID']);
   const appId = process.env.FEISHU_APP_ID ?? env.FEISHU_APP_ID;
   const appSecret = process.env.FEISHU_APP_SECRET ?? env.FEISHU_APP_SECRET;
+  const botOpenId = process.env.FEISHU_BOT_OPEN_ID ?? env.FEISHU_BOT_OPEN_ID;
 
   if (!appId || !appSecret) {
     log.debug(
@@ -158,5 +194,5 @@ registerChannel('feishu', (opts: ChannelOpts) => {
     return null;
   }
 
-  return new FeishuChannel({ ...opts, appId, appSecret });
+  return new FeishuChannel({ ...opts, appId, appSecret, botOpenId });
 });

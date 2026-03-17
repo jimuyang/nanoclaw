@@ -29,6 +29,9 @@ const dispatcher = new EventDispatcher({}).register({
     console.log('chat_type  :', msg.chat_type);
     console.log('sender     :', senderId);
     console.log('content    :', msg.content);
+    console.log('mentions   :', JSON.stringify(msg.mentions, null, 2));
+    console.log('\nFull raw data:');
+    console.log(JSON.stringify(data, null, 2));
     console.log('\nUse this as your NanoClaw group JID:');
     console.log(`  ${msg.chat_id}@feishu`);
     console.log('======================================\n');

@@ -211,6 +211,8 @@ async function processGroupMessages(chatJid: string): Promise<boolean> {
   await channel.setTyping?.(chatJid, true);
   let hadError = false;
   let outputSentToUser = false;
+  let streamMessageId: string | undefined;
+  let streamAccumulated = '';
 
   const output = await runAgent(group, prompt, chatJid, async (result) => {
     // Streaming output callback — called for each agent result
@@ -223,7 +225,17 @@ async function processGroupMessages(chatJid: string): Promise<boolean> {
       const text = raw.replace(/<internal>[\s\S]*?<\/internal>/g, '').trim();
       logger.info({ group: group.name }, `Agent output: ${raw.slice(0, 200)}`);
       if (text) {
-        await channel.sendMessage(chatJid, text);
+        if (channel.createStreamMessage && channel.updateStreamMessage) {
+          // Streaming: accumulate and update a single message in-place
+          streamAccumulated += (streamAccumulated ? '\n' : '') + text;
+          if (!streamMessageId) {
+            streamMessageId = await channel.createStreamMessage(chatJid, streamAccumulated);
+          } else {
+            await channel.updateStreamMessage(chatJid, streamMessageId, streamAccumulated);
+          }
+        } else {
+          await channel.sendMessage(chatJid, text);
+        }
         outputSentToUser = true;
       }
       // Only reset idle timer on actual results, not session-update markers (result: null)
