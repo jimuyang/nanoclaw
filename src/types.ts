@@ -93,7 +93,11 @@ export interface Channel {
   // Optional: streaming support — create a message and return its ID,
   // then update it in-place with accumulated text as more chunks arrive.
   createStreamMessage?(jid: string, text: string): Promise<string>;
-  updateStreamMessage?(jid: string, messageId: string, text: string): Promise<void>;
+  updateStreamMessage?(
+    jid: string,
+    messageId: string,
+    text: string,
+  ): Promise<void>;
 }
 
 // Callback type that channels use to deliver inbound messages

@@ -221,6 +221,12 @@ function buildContainerArgs(
   // Pass host timezone so container's local time matches the user's
   args.push('-e', `TZ=${TIMEZONE}`);
 
+  // Inject Feishu bot credentials so feishu-cli works inside the container
+  const feishuAppId = process.env.FEISHU_APP_ID;
+  const feishuAppSecret = process.env.FEISHU_APP_SECRET;
+  if (feishuAppId) args.push('-e', `FEISHU_APP_ID=${feishuAppId}`);
+  if (feishuAppSecret) args.push('-e', `FEISHU_APP_SECRET=${feishuAppSecret}`);
+
   // Route API traffic through the credential proxy (containers never see real secrets)
   args.push(
     '-e',

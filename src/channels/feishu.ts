@@ -23,7 +23,13 @@ class FeishuChannel implements Channel {
   private processedMsgIds = new Set<string>();
   private botOpenId: string | null = null;
 
-  constructor(opts: ChannelOpts & { appId: string; appSecret: string; botOpenId?: string }) {
+  constructor(
+    opts: ChannelOpts & {
+      appId: string;
+      appSecret: string;
+      botOpenId?: string;
+    },
+  ) {
     this.onMessage = opts.onMessage;
     this.onChatMetadata = opts.onChatMetadata;
     this.botOpenId = opts.botOpenId ?? null;
@@ -36,9 +42,14 @@ class FeishuChannel implements Channel {
 
   async connect(): Promise<void> {
     if (this.botOpenId) {
-      log.info({ botOpenId: this.botOpenId }, 'Using configured bot open_id for @mention detection');
+      log.info(
+        { botOpenId: this.botOpenId },
+        'Using configured bot open_id for @mention detection',
+      );
     } else {
-      log.warn('FEISHU_BOT_OPEN_ID not set; falling back to leading-mention heuristic');
+      log.warn(
+        'FEISHU_BOT_OPEN_ID not set; falling back to leading-mention heuristic',
+      );
     }
 
     const dispatcher = new EventDispatcher({}).register({
@@ -94,12 +105,15 @@ class FeishuChannel implements Channel {
       let botMentioned = false;
 
       if (this.botOpenId && mentions?.length) {
-        botMentioned = mentions.some(m => m.id?.open_id === this.botOpenId);
+        botMentioned = mentions.some((m) => m.id?.open_id === this.botOpenId);
       } else {
         // Fallback: any @_user_ mention at the start means the bot was addressed
         botMentioned = /^@_user_\S+/.test(content);
         if (mentions?.length) {
-          log.info({ mentions: mentions.map(m => m.id?.open_id) }, 'Group message mentions — set FEISHU_BOT_OPEN_ID to one of these');
+          log.info(
+            { mentions: mentions.map((m) => m.id?.open_id) },
+            'Group message mentions — set FEISHU_BOT_OPEN_ID to one of these',
+          );
         }
       }
 
@@ -182,7 +196,11 @@ class FeishuChannel implements Channel {
 }
 
 registerChannel('feishu', (opts: ChannelOpts) => {
-  const env = readEnvFile(['FEISHU_APP_ID', 'FEISHU_APP_SECRET', 'FEISHU_BOT_OPEN_ID']);
+  const env = readEnvFile([
+    'FEISHU_APP_ID',
+    'FEISHU_APP_SECRET',
+    'FEISHU_BOT_OPEN_ID',
+  ]);
   const appId = process.env.FEISHU_APP_ID ?? env.FEISHU_APP_ID;
   const appSecret = process.env.FEISHU_APP_SECRET ?? env.FEISHU_APP_SECRET;
   const botOpenId = process.env.FEISHU_BOT_OPEN_ID ?? env.FEISHU_BOT_OPEN_ID;

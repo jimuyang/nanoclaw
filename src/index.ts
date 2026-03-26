@@ -229,9 +229,16 @@ async function processGroupMessages(chatJid: string): Promise<boolean> {
           // Streaming: accumulate and update a single message in-place
           streamAccumulated += (streamAccumulated ? '\n' : '') + text;
           if (!streamMessageId) {
-            streamMessageId = await channel.createStreamMessage(chatJid, streamAccumulated);
+            streamMessageId = await channel.createStreamMessage(
+              chatJid,
+              streamAccumulated,
+            );
           } else {
-            await channel.updateStreamMessage(chatJid, streamMessageId, streamAccumulated);
+            await channel.updateStreamMessage(
+              chatJid,
+              streamMessageId,
+              streamAccumulated,
+            );
           }
         } else {
           await channel.sendMessage(chatJid, text);
