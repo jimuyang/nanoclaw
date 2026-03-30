@@ -227,7 +227,6 @@ function buildContainerArgs(
   if (feishuAppId) args.push('-e', `FEISHU_APP_ID=${feishuAppId}`);
   if (feishuAppSecret) args.push('-e', `FEISHU_APP_SECRET=${feishuAppSecret}`);
 
-
   // Route API traffic through the credential proxy (containers never see real secrets)
   args.push(
     '-e',
