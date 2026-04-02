@@ -10,6 +10,18 @@ description: "字节内部日志查询与分析：通过 logid 调用 logservice
 
 依赖 `byte-auth` skill 提供 JWT 鉴权。
 
+## 输出格式
+
+所有输出**先组装 Markdown 字符串**，最终统一封装为飞书卡片 JSON 输出：
+
+```
+{"msg_type": "interactive", "content": {"schema": "2.0", "body": {"elements": [{"tag": "markdown", "content": "<markdown内容>"}]}}}
+```
+
+该 JSON 作为完整回复输出，nanoclaw 会自动发送为飞书卡片（支持完整 Markdown 渲染）。
+
+---
+
 ## Shortcuts
 
 | Shortcut | 说明 |
@@ -43,55 +55,61 @@ curl -s -X POST "https://logservice.byted.org/streamlog/platform/microservice/v1
 
 若状态码非 200 或 body 包含 error，逐字引用原文后再分析原因。
 
-### 步骤 3：提取并输出关键信息摘要
+### 步骤 3：组装 Markdown 并封装输出
 
-从响应中提取并按以下格式输出，**错误信息优先展示**：
+组装以下 Markdown（错误信息优先）：
 
 ```
 ## 日志摘要
 
-**服务（PSM）**：xxx
-**请求接口**：xxx
-**环境**：xxx（prod / ppe / staging）
-**时间**：xxx
+**服务（PSM）**：<psm>
+**接口**：<method> <path>
+**环境**：<env> | **时间**：<time>  耗时 <ms>ms
 
-### 错误 / 警告
-- [Error] psm=xxx  msg=xxx  err=xxx
-- [Warn]  psm=xxx  msg=xxx
+## 错误 / 警告
 
-### 耗时
-- 总耗时：xx ms（从 start_read_request_time 到 all_time）
-- 关键节点耗时：（如有 sd cost、proxy_delay 等字段）
-
-### 调用链路
-- traceid: xxx
-- 调用路径：客户端 → asgw → psm1 → psm2（从日志中的 psm 顺序还原）
+```
+[Error] psm=xxx  msg=xxx  err=xxx
 ```
 
-若无 Error/Warn，说明"日志中无异常，请求正常完成"。
+## 调用链路
+
+- traceid: `xxx`
+- 路径：客户端 → asgw → psm1 → psm2
+```
+
+若无 Error/Warn，错误段改为：`无异常，请求正常完成`
+
+然后按"输出格式"封装为卡片 JSON 输出。
 
 ---
 
 ## +analyze：关键信息 + 根因分析 + 修复建议
 
-先执行 `+query` 输出关键信息摘要，再继续以下步骤。
+先执行 `+query` 的步骤 1-2 获取日志数据，再继续以下步骤。
 
-### 步骤 4：分析根因
+### 步骤 3：分析根因
 
 根据错误信息判断：
 - 错误类型（鉴权失败、超时、panic、依赖服务不可用、配置错误等）
 - 出错位置（哪一层、哪个服务）
 - 可能的触发原因
 
-### 步骤 5：搜索飞书知识库
+### 步骤 4：搜索飞书知识库
 
 针对错误关键词搜索（使用 `lark-doc` skill 的 `docs +search`）：
 - 错误码 / 错误信息片段
 - 服务名 + "排查" / "问题"
 
-### 步骤 6：给出修复建议
+### 步骤 5：组装完整 Markdown 并封装输出
+
+组装以下 Markdown：
 
 ```
+## 日志摘要
+
+（同 +query 的摘要内容）
+
 ## 根因判断
 
 xxx
@@ -105,6 +123,8 @@ xxx
 
 - [文档标题](链接)
 ```
+
+然后按"输出格式"封装为卡片 JSON 输出。
 
 ---
 
@@ -127,5 +147,5 @@ xxx
 → 调用 logservice 查询
 → 分析：发现 RPC timeout，服务 user.service.thrift
 → 搜索知识库：找到《user-service 超时排查指南》
-→ 输出修复建议
+→ 封装为卡片 JSON 输出
 ```

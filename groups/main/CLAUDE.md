@@ -46,11 +46,20 @@ When you learn something important:
 
 ## Message Formatting
 
-All channels use **Feishu/Lark**. Supported Markdown:
+All channels use **Feishu/Lark**. For plain text responses:
 - `**bold**`, `_italic_`, `` `inline code` ``, code blocks
 - `[text](url)` links, `- ` bullets, `1. 2.` numbered lists
+- **Do NOT use**: `## headings` (renders as literal `##`), `---` (not rendered)
 
-**Do NOT use**: `## headings` (renders as literal `##`), `---` (not rendered)
+### Rich Feishu Messages
+
+For structured output (reports, logs, summaries), output the following JSON as the **entire response** — nanoclaw will send it as a Feishu card:
+
+```json
+{"msg_type": "interactive", "content": {"schema": "2.0", "body": {"elements": [{"tag": "markdown", "content": "**标题**\n\n- item1\n- item2\n\n`code`\n\n[链接](https://example.com)"}]}}}
+```
+
+The `markdown` element renders full Markdown in Feishu: `**bold**`, `_italic_`, `` `code` ``, `## headings`, `- lists`, `[links](url)`.
 
 ## Admin Context
 

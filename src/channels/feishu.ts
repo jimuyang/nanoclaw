@@ -163,6 +163,29 @@ class FeishuChannel implements Channel {
   async sendMessage(jid: string, text: string): Promise<void> {
     const chatId = jid.endsWith('@feishu') ? jid.slice(0, -7) : jid;
 
+    // If the agent output is a Feishu message spec JSON (has msg_type), send it directly
+    if (text.trimStart().startsWith('{')) {
+      try {
+        const spec = JSON.parse(text.trim()) as {
+          msg_type: string;
+          content: unknown;
+        };
+        if (spec.msg_type && spec.content !== undefined) {
+          await this.client.im.message.create({
+            params: { receive_id_type: 'chat_id' },
+            data: {
+              receive_id: chatId,
+              msg_type: spec.msg_type,
+              content: JSON.stringify(spec.content),
+            },
+          });
+          return;
+        }
+      } catch {
+        // Not valid JSON, fall through to plain text
+      }
+    }
+
     // Feishu text limit is 4000 chars
     const chunks: string[] = [];
     for (let i = 0; i < text.length; i += 4000) {
