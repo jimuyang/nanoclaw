@@ -94,15 +94,6 @@ function buildVolumeMounts(
       readonly: false,
     });
 
-    // Global memory directory (same as non-main, for CLAUDE.md inheritance)
-    const globalDirMain = path.join(GROUPS_DIR, 'global');
-    if (fs.existsSync(globalDirMain)) {
-      mounts.push({
-        hostPath: globalDirMain,
-        containerPath: '/workspace/global',
-        readonly: true,
-      });
-    }
   } else {
     // Other groups only get their own folder
     mounts.push({

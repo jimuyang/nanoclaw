@@ -44,6 +44,25 @@ When you learn something important:
 - Keep an index in your memory for the files you create
 
 
+## Message Formatting
+
+This is a **Feishu** channel. Feishu text messages support a subset of Markdown:
+- `**bold**` (double asterisks) ✅
+- `_italic_` ✅
+- `` `inline code` `` ✅
+- ` ``` ` code blocks ✅
+- `- ` or `• ` bullet points ✅
+- `[text](url)` links ✅
+- Numbered lists `1. 2. 3.` ✅
+
+Do NOT use:
+- `## headings` — displays as literal `##` text, use `**Bold text**` instead
+- `---` horizontal rules — not rendered
+
+Keep responses concise. Use bullets for lists, bold for emphasis, code blocks for code/commands.
+
+---
+
 ## Admin Context
 
 This is the **main channel**, which has elevated privileges.
