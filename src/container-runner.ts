@@ -199,6 +199,25 @@ function buildVolumeMounts(
     readonly: false,
   });
 
+  // Mount lark-cli config directory so user tokens persist across container runs
+  // Use a separate directory to avoid macOS keychain/Linux format conflicts
+  const larkCliConfigDir = path.join(DATA_DIR, 'lark-cli-config');
+  fs.mkdirSync(larkCliConfigDir, { recursive: true });
+  mounts.push({
+    hostPath: larkCliConfigDir,
+    containerPath: '/home/node/.lark-cli',
+    readonly: false,
+  });
+
+  // Mount lark-cli token storage dir (Linux file-based keychain backend)
+  const larkCliTokenDir = path.join(DATA_DIR, 'lark-cli-config', 'lark-cli-tokens');
+  fs.mkdirSync(larkCliTokenDir, { recursive: true });
+  mounts.push({
+    hostPath: larkCliTokenDir,
+    containerPath: '/home/node/.local/share/lark-cli',
+    readonly: false,
+  });
+
   // Additional mounts validated against external allowlist (tamper-proof from containers)
   if (group.containerConfig?.additionalMounts) {
     const validatedMounts = validateAdditionalMounts(
