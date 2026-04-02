@@ -93,6 +93,16 @@ function buildVolumeMounts(
       containerPath: '/workspace/group',
       readonly: false,
     });
+
+    // Global memory directory (same as non-main, for CLAUDE.md inheritance)
+    const globalDirMain = path.join(GROUPS_DIR, 'global');
+    if (fs.existsSync(globalDirMain)) {
+      mounts.push({
+        hostPath: globalDirMain,
+        containerPath: '/workspace/global',
+        readonly: true,
+      });
+    }
   } else {
     // Other groups only get their own folder
     mounts.push({
@@ -210,11 +220,24 @@ function buildVolumeMounts(
   });
 
   // Mount lark-cli token storage dir (Linux file-based keychain backend)
-  const larkCliTokenDir = path.join(DATA_DIR, 'lark-cli-config', 'lark-cli-tokens');
+  const larkCliTokenDir = path.join(
+    DATA_DIR,
+    'lark-cli-config',
+    'lark-cli-tokens',
+  );
   fs.mkdirSync(larkCliTokenDir, { recursive: true });
   mounts.push({
     hostPath: larkCliTokenDir,
     containerPath: '/home/node/.local/share/lark-cli',
+    readonly: false,
+  });
+
+  // Mount byteauth persistent auth state (cookie + JWT cache)
+  const byteauthStateDir = path.join(DATA_DIR, 'byteauth');
+  fs.mkdirSync(byteauthStateDir, { recursive: true });
+  mounts.push({
+    hostPath: byteauthStateDir,
+    containerPath: '/home/node/.byteauth',
     readonly: false,
   });
 

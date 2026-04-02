@@ -83,6 +83,23 @@ Use Slack mrkdwn syntax. Run `/slack-formatting` for the full reference. Key rul
 
 No `##` headings. No `[links](url)`. No `**double stars**`.
 
+### Feishu/Lark channels (folder starts with `feishu_`, or `main` group)
+
+Feishu text messages support a subset of Markdown:
+- `**bold**` (double asterisks) ✅
+- `_italic_` ✅
+- `` `inline code` `` ✅
+- ` ``` ` code blocks ✅
+- `- ` or `• ` bullet points ✅
+- `[text](url)` links ✅
+- Numbered lists `1. 2. 3.` ✅
+
+Do NOT use:
+- `## headings` — displays as literal `##` text, use `**Bold text**` instead
+- `---` horizontal rules — not rendered
+
+Keep responses concise. Use bullets for lists, bold for emphasis, code blocks for code/commands.
+
 ### Discord channels (folder starts with `discord_`)
 
 Standard Markdown works: `**bold**`, `*italic*`, `[links](url)`, `# headings`.
