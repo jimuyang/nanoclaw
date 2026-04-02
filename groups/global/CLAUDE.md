@@ -61,45 +61,8 @@ When you learn something important:
 
 ## Message Formatting
 
-Format messages based on the channel you're responding to. Check your group folder name:
+All channels use **Feishu/Lark**. Supported Markdown:
+- `**bold**`, `_italic_`, `` `inline code` ``, code blocks
+- `[text](url)` links, `- ` bullets, `1. 2.` numbered lists
 
-### Slack channels (folder starts with `slack_`)
-
-Use Slack mrkdwn syntax. Run `/slack-formatting` for the full reference. Key rules:
-- `*bold*` (single asterisks)
-- `_italic_` (underscores)
-- `<https://url|link text>` for links (NOT `[text](url)`)
-- `•` bullets (no numbered lists)
-- `:emoji:` shortcodes
-- `>` for block quotes
-- No `##` headings — use `*Bold text*` instead
-
-### WhatsApp/Telegram channels (folder starts with `whatsapp_` or `telegram_`)
-
-- `*bold*` (single asterisks, NEVER **double**)
-- `_italic_` (underscores)
-- `•` bullet points
-- ` ``` ` code blocks
-
-No `##` headings. No `[links](url)`. No `**double stars**`.
-
-### Feishu/Lark channels
-
-Feishu text messages support a subset of Markdown:
-- `**bold**` (double asterisks) ✅
-- `_italic_` ✅
-- `` `inline code` `` ✅
-- ` ``` ` code blocks ✅
-- `- ` or `• ` bullet points ✅
-- `[text](url)` links ✅
-- Numbered lists `1. 2. 3.` ✅
-
-Do NOT use:
-- `## headings` — displays as literal `##` text, use `**Bold text**` instead
-- `---` horizontal rules — not rendered
-
-Keep responses concise. Use bullets for lists, bold for emphasis, code blocks for code/commands.
-
-### Discord channels (folder starts with `discord_`)
-
-Standard Markdown works: `**bold**`, `*italic*`, `[links](url)`, `# headings`.
+**Do NOT use**: `## headings` (renders as literal `##`), `---` (not rendered)
