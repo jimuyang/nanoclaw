@@ -83,7 +83,7 @@ Use Slack mrkdwn syntax. Run `/slack-formatting` for the full reference. Key rul
 
 No `##` headings. No `[links](url)`. No `**double stars**`.
 
-### Feishu/Lark channels (folder starts with `feishu_`, or `main` group)
+### Feishu/Lark channels
 
 Feishu text messages support a subset of Markdown:
 - `**bold**` (double asterisks) ✅
