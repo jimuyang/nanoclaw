@@ -120,13 +120,25 @@ class FeishuChannel implements Channel {
       if (!botMentioned) return;
     }
 
-    // Strip all Feishu internal @_user_<id> tokens from the visible text,
-    // then inject the trigger prefix so index.ts trigger check passes.
-    // This is invisible to the user — they just @mention the bot normally.
-    content = content.replace(/@_user_\S+\s*/g, '').trim();
-    if (isGroup) {
-      content = `@${ASSISTANT_NAME} ${content}`.trim();
+    // Resolve all @_user_<N> placeholders to @<name> via the mentions array.
+    // Trigger detection (index.ts) does a contains-check on @<ASSISTANT_NAME>,
+    // so the bot's own mention is preserved here like any other user's.
+    type MentionEntry = {
+      key?: string;
+      id?: { open_id?: string };
+      name?: string;
+    };
+    const mentionMap = new Map<string, MentionEntry>();
+    for (const m of (msg.mentions as MentionEntry[] | undefined) ?? []) {
+      if (m.key) mentionMap.set(m.key, m);
     }
+    content = content
+      .replace(/@_user_\S+/g, (token) => {
+        const m = mentionMap.get(token);
+        return m?.name ? `@${m.name}` : '';
+      })
+      .replace(/\s+/g, ' ')
+      .trim();
     if (!content) return;
 
     // create_time can be seconds (10 digits) or milliseconds (13 digits)
@@ -184,6 +196,22 @@ class FeishuChannel implements Channel {
       } catch {
         // Not valid JSON, fall through to plain text
       }
+    }
+
+    // Auto-wrap structured Markdown (contains # headings) as interactive card
+    if (/(?:^|\n)#+\s/.test(text)) {
+      await this.client.im.message.create({
+        params: { receive_id_type: 'chat_id' },
+        data: {
+          receive_id: chatId,
+          msg_type: 'interactive',
+          content: JSON.stringify({
+            schema: '2.0',
+            body: { elements: [{ tag: 'markdown', content: text }] },
+          }),
+        },
+      });
+      return;
     }
 
     // Feishu text limit is 4000 chars

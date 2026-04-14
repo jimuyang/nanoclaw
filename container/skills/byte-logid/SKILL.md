@@ -10,17 +10,6 @@ description: "字节内部日志查询与分析：通过 logid 调用 logservice
 
 依赖 `byte-auth` skill 提供 JWT 鉴权。
 
-## 输出格式
-
-所有输出**先组装 Markdown 字符串**，最终统一封装为飞书卡片 JSON 输出：
-
-```
-{"msg_type": "interactive", "content": {"schema": "2.0", "body": {"elements": [{"tag": "markdown", "content": "<markdown内容>"}]}}}
-```
-
-该 JSON 作为完整回复输出，nanoclaw 会自动发送为飞书卡片（支持完整 Markdown 渲染）。
-
----
 
 ## Shortcuts
 
@@ -80,7 +69,7 @@ curl -s -X POST "https://logservice.byted.org/streamlog/platform/microservice/v1
 
 若无 Error/Warn，错误段改为：`无异常，请求正常完成`
 
-然后按"输出格式"封装为卡片 JSON 输出。
+直接输出以上 Markdown。
 
 ---
 
@@ -124,7 +113,7 @@ xxx
 - [文档标题](链接)
 ```
 
-然后按"输出格式"封装为卡片 JSON 输出。
+直接输出以上 Markdown。
 
 ---
 
@@ -147,5 +136,5 @@ xxx
 → 调用 logservice 查询
 → 分析：发现 RPC timeout，服务 user.service.thrift
 → 搜索知识库：找到《user-service 超时排查指南》
-→ 封装为卡片 JSON 输出
+→ 输出 Markdown
 ```
