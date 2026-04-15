@@ -54,9 +54,13 @@ vi.mock('./mount-security.js', () => ({
 // Mock container-runtime
 vi.mock('./container-runtime.js', () => ({
   CONTAINER_RUNTIME_BIN: 'docker',
+  CONTAINER_HOST_GATEWAY: 'host.docker.internal',
+  PROXY_BIND_HOST: '127.0.0.1',
   hostGatewayArgs: () => [],
   readonlyMountArgs: (h: string, c: string) => ['-v', `${h}:${c}:ro`],
   stopContainer: vi.fn(),
+  ensureContainerRuntimeRunning: vi.fn(),
+  cleanupOrphans: vi.fn(),
 }));
 
 // Mock OneCLI SDK (harmless — OneCLI call sites are disabled in LOCAL but the module is still imported by upstream code paths)

@@ -208,8 +208,10 @@ describe('TRIGGER_PATTERN', () => {
     expect(TRIGGER_PATTERN.test(`@${name}extra hello`)).toBe(false);
   });
 
-  it('matches with word boundary before apostrophe', () => {
-    expect(TRIGGER_PATTERN.test(`@${name}'s thing`)).toBe(true);
+  // LOCAL: trigger uses (?=\s|$) lookahead (not \b) so CJK/emoji names trigger correctly on Feishu.
+  // Side-effect: @name's (apostrophe) no longer matches. Documented and accepted.
+  it('does not match possessive form like @Name\'s (LOCAL: Feishu lookahead, not \\b)', () => {
+    expect(TRIGGER_PATTERN.test(`@${name}'s thing`)).toBe(false);
   });
 
   it('matches @name alone (end of string is a word boundary)', () => {

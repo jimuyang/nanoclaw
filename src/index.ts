@@ -15,6 +15,7 @@ import {
   // ONECLI_URL, // LOCAL(onecli-disabled)
   POLL_INTERVAL,
   TIMEZONE,
+  TRIGGER_PATTERN,
 } from './config.js';
 import { startCredentialProxy } from './credential-proxy.js';
 import './channels/index.js';
@@ -171,7 +172,6 @@ function registerGroup(jid: string, group: RegisteredGroup): void {
 
   // LOCAL(onecli-disabled): upstream provisions a OneCLI agent per group — native credential proxy doesn't need this
   // ensureOneCLIAgent(jid, group);
-
 
   logger.info(
     { jid, name: group.name, folder: group.folder },

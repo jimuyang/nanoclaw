@@ -11,7 +11,8 @@ import type {
 } from '../types.js';
 import { registerChannel, type ChannelOpts } from './registry.js';
 
-const log = logger.child({ channel: 'feishu' });
+// LOCAL: upstream's built-in logger has no .child() — fall back to root logger
+const log = logger;
 
 class FeishuChannel implements Channel {
   name = 'feishu';
