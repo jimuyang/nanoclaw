@@ -15,7 +15,6 @@ vi.mock('./config.js', () => ({
   DATA_DIR: '/tmp/nanoclaw-test-data',
   GROUPS_DIR: '/tmp/nanoclaw-test-groups',
   IDLE_TIMEOUT: 1800000, // 30min
-  ONECLI_URL: 'http://127.0.0.1:10254',
   TIMEZONE: 'America/Los_Angeles',
 }));
 

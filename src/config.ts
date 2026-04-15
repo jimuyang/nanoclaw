@@ -11,7 +11,6 @@ const envConfig = readEnvFile([
   'ASSISTANT_NAME',
   'ASSISTANT_HAS_OWN_NUMBER',
   'TZ',
-  'ONECLI_URL',
 ]);
 
 export const ASSISTANT_NAME =
@@ -53,12 +52,13 @@ export const CONTAINER_MAX_OUTPUT_SIZE = parseInt(
   process.env.CONTAINER_MAX_OUTPUT_SIZE || '10485760',
   10,
 ); // 10MB default
-// LOCAL: kept alongside OneCLI for fallback — not wired in by default
+// LOCAL: native credential proxy — OneCLI (agent provisioning) kept commented below for possible rollback
 export const CREDENTIAL_PROXY_PORT = parseInt(
   process.env.CREDENTIAL_PROXY_PORT || '3001',
   10,
 );
-export const ONECLI_URL = process.env.ONECLI_URL || envConfig.ONECLI_URL;
+// LOCAL(onecli-disabled): upstream uses OneCLI Agent Vault; re-enable if switching back
+// export const ONECLI_URL = process.env.ONECLI_URL || envConfig.ONECLI_URL;
 export const MAX_MESSAGES_PER_PROMPT = Math.max(
   1,
   parseInt(process.env.MAX_MESSAGES_PER_PROMPT || '10', 10) || 10,
