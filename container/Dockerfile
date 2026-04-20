@@ -36,6 +36,9 @@ RUN npm install -g agent-browser @anthropic-ai/claude-code
 # Install lark-cli
 RUN npm install -g @larksuite/cli
 
+# Install bytedcli (ByteDance internal npm registry)
+RUN npm install -g @bytedance-dev/bytedcli --registry=https://bnpm.byted.org
+
 # Create app directory
 WORKDIR /app
 

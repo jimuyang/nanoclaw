@@ -260,6 +260,20 @@ function buildVolumeMounts(
     readonly: false,
   });
 
+  // Mount bytedcli auth state from host (~/.local/share/bytedcli) so the
+  // container agent reuses the user's existing SSO login
+  const bytedcliStateDir = path.join(
+    process.env.HOME || '',
+    '.local/share/bytedcli',
+  );
+  if (fs.existsSync(bytedcliStateDir)) {
+    mounts.push({
+      hostPath: bytedcliStateDir,
+      containerPath: '/home/node/.local/share/bytedcli',
+      readonly: false,
+    });
+  }
+
   // Additional mounts validated against external allowlist (tamper-proof from containers)
   if (group.containerConfig?.additionalMounts) {
     const validatedMounts = validateAdditionalMounts(
